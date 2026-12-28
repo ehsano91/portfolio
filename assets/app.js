@@ -129,7 +129,8 @@
     }
     function pause() { vids.forEach(function (v) { v.pause(); }); }
     function toggle() { if (main.paused) play(); else pause(); }
-    function take() { manual = true; toggle(); }
+    // Hover may already be playing it: the first click must play, not pause.
+    function take() { if (manual) toggle(); else { manual = true; play(); } }
     vids.forEach(function (v) {
       v.defaultPlaybackRate = 0.7;
       v.addEventListener('click', take);
