@@ -91,7 +91,13 @@ async function record(name, { width, height, touch }, script) {
   const ctl = {
     start: () => { recording = true; },
     pause: () => { recording = false; pausedAt = Date.now() / 1000; },
-    resume: () => { offset += Date.now() / 1000 - pausedAt; recording = true; },
+    // The screencast sends nothing for a still page, so take the first frame after the cut here.
+    resume: async () => {
+      const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 92 });
+      offset += Date.now() / 1000 - pausedAt;
+      frames.push({ data, t: pausedAt });
+      recording = true;
+    },
   };
   cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
     if (recording) frames.push({ data, t: metadata.timestamp - offset });
@@ -102,7 +108,8 @@ async function record(name, { width, height, touch }, script) {
   await wait(600);
   recording = false;
   await cdp.send('Page.stopScreencast');
-  await browser.close();
+  // With Chrome 159 and Playwright 1.58 close() can take minutes; process.exit below ends it.
+  await Promise.race([browser.close(), wait(3000)]);
 
   // Screencast only sends a frame when something changes, so hold each frame until the next one.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `showcase-${name}-`));
@@ -138,20 +145,17 @@ const desktop = async (page, ctl) => {
   await wait(1200);
   await smoothScroll(page, -520, 1400);
   await wait(400);
-  await glideClick(page, page.getByRole('link', { name: 'Open the app' }).first()).catch(() => {});
+  await glideClick(page, page.getByRole('link', { name: 'Open the app' }).filter({ visible: true }).first());
   // The button may open a new tab; keep the recording in this one.
   await page.goto('https://app.fplwire.com/', { waitUntil: 'networkidle' });
   await wait(1800);
   await glideClick(page, page.getByText('Look around', { exact: false }).first());
-  await wait(150);
   ctl.pause();
   await page.waitForURL(/example=1/);
   await page.waitForLoadState('networkidle');
   await page.getByText('Why this?').first().waitFor();
   await wait(400);
-  ctl.resume();
-  // The screencast only sends a frame when the page changes: nudge the pointer
-  // so the loaded team replaces the last frame from before the cut.
+  await ctl.resume();
   await page.mouse.move(700, 420, { steps: 4 });
   await wait(2200);
   await glideClick(page, page.getByText('Why this?').first());
@@ -160,13 +164,15 @@ const desktop = async (page, ctl) => {
   await wait(2000);
   await smoothScroll(page, 360, 2200);
   await wait(1500);
-  await glideClick(page, page.getByText('Transfers', { exact: true }).first());
-  await wait(1500);
-  const search = page.getByPlaceholder('Search players or teams...');
+  await glideClick(page, page.getByText('Transfers', { exact: true }).filter({ visible: true }).first());
+  await wait(500);
+  // The search box and the list sit below the headline: bring them up first.
+  await smoothScroll(page, 300, 1500);
+  const search = page.getByPlaceholder('Search players or teams');
   await glideClick(page, search);
   await search.pressSequentially('Arsenal', { delay: 170 });
   await wait(2600);
-  await glideClick(page, page.getByText('Briefing', { exact: true }).first());
+  await glideClick(page, page.getByText('Briefing', { exact: true }).filter({ visible: true }).first());
   await wait(2000);
   await smoothScroll(page, 420, 2800);
   await wait(1800);
@@ -198,3 +204,4 @@ const phone = async (page, ctl) => {
 
 if (!which || which === 'desktop') await record('desktop', { width: 1280, height: 764, touch: false }, desktop);
 if (!which || which === 'phone') await record('phone', { width: 390, height: 844, touch: true }, phone);
+process.exit(0);

@@ -6,8 +6,9 @@ It is a website, [fplwire.com](https://www.fplwire.com), and an app,
 ships every change to it himself. It has been live since May 2026.
 
 > If the links above no longer work, the product has been retired. The
-> screenshots on this page were taken from the live product on 11 September
-> 2026 and show exactly what people used.
+> screenshots on this page were taken from the live product on 28 December
+> 2026, after a full redesign of the site, the app and the emails, and show
+> exactly what people used. The dashboard picture is from September 2026.
 
 ## The problem it solves
 
@@ -29,23 +30,24 @@ bench in the right order. No signup, no password, no cookie banner.
 
 ![The app on a phone: the user's squad with projected points per player](screenshots/04-my-team-390.png)
 
-On a laptop the same screen shows the squad, the week's fixtures and the
-user's mini-league positions side by side.
+On a laptop the same screen shows this week's pick, the fixtures and the squad
+side by side.
 
 ![The same screen on a laptop](screenshots/04-my-team-1440.png)
 
 ### 2. Recommendations you can question
 
-The app says who to captain, who to sell and who to buy, and every card has a
-"Show reasoning" line so the user can disagree with it. Pro users get an AI
-written read of their own squad on top.
+The app says who to captain, who to sell and who to buy, and shows the numbers
+behind it under "Why this?", so the user can disagree with it. An AI coach gives
+a second opinion on the user's own squad: one answer a day for free, two with a
+free account.
 
 ![Recommendations with reasoning](screenshots/05-recommendations-390.png)
 
 ### 3. Transfers without a spreadsheet
 
 Every player in the game, grouped by position, with projected points, price,
-form and ownership on one row. Filter by team, price and position, tap to add
+form and ownership on one row. The three best players the user can afford come first. Filter by team, price and position, tap to add
 a player to a plan, and save the plan for the deadline.
 
 ![The transfer planner](screenshots/06-transfers-390.png)
@@ -53,9 +55,9 @@ a player to a plan, and save the plan for the deadline.
 ### 4. Chips in plain language
 
 FPL gives each player four special "chips", each usable once in each half of
-the season, and most people are unsure which they have used. The app reads the user's own history and says,
-per chip, "used in gameweek 3" or "available", with a one line guideline on
-when it is worth playing.
+the season, and most people are unsure which they have used. The app reads the user's own history and shows
+each chip as a football card: when the first one was played, when the second one
+opens, and what the chip does.
 
 ![The chips screen](screenshots/07-chips-390.png)
 
@@ -76,12 +78,13 @@ official game does, so the score on screen is the score that counts.
 
 ### 7. Articles, written for the week ahead
 
-fplwire.com publishes seventeen articles for every gameweek, each one a
-"how to think about it" guide: captaincy, transfers, differentials, chips,
-injuries, price changes, predicted lineups. They are written from the same
-data the app uses, published automatically, and refreshed in the last day
-before the deadline when the news changes. As of 11 September 2026 the site
-had published 338 articles.
+fplwire.com answers the same questions for everyone: captain, transfers, team
+news, differentials, chips, price changes, value picks, form and fixtures, plus a
+preview and a review of every gameweek. On these weekly pages code makes the
+picks from the same data the app uses, and Claude writes only the reasons. They
+are published automatically, and the ones that go out of date fastest are
+refreshed in the last day before the deadline. As of 28 December 2026 the site
+holds 220 articles.
 
 ![fplwire.com](screenshots/01-site-home-1440.png)
 
@@ -94,11 +97,16 @@ team on every device. There is no password to remember.
 
 ![The first screen](screenshots/03-app-first-screen-390.png)
 
-### 9. Pro, for people who want more
+### 9. Awards for the whole mini-league
 
-A Pro plan at 6 euros a month, VAT included, adds AI recommendations for the
-user's own squad. Payment is through Stripe, it can be cancelled any time,
-and the free tier stays free.
+Every gameweek the app hands out awards inside the user's own mini-league, with a
+trophy cabinet for the season, so there is something to talk about even for the
+people who are not at the top.
+
+### 10. Free
+
+Everything above is free. A Pro plan at 6 euros a month, with payment through
+Stripe, is built, but it has been off sale since November 2026.
 
 ## What Ehsan sees
 
@@ -122,6 +130,8 @@ the app has no cookie banner: there is nothing to consent to.
 - **Correctness over polish.** When the chips page said a used chip was
   available, or projected form was double the official figure, the fix was
   verified against the official FPL data for all 554 players, not eyeballed.
+  After every gameweek the site also publishes how its own forecast did against
+  the real points, misses included.
 - **It runs itself.** Data refreshes, live scores, article writing, publishing,
   backups, security checks and a dead man's switch all run on timers. If a
   timer dies, Ehsan gets an email with a runbook.
@@ -132,8 +142,8 @@ the app has no cookie banner: there is nothing to consent to.
 ## How it is built, in one paragraph
 
 A Python backend with SQLite databases, a React and TypeScript app, WordPress
-for the articles, Claude (Anthropic) for writing the articles and the Pro
-recommendations, Stripe for payments, Cloudflare in front, all on one small
+for the articles, Claude (Anthropic) for writing the articles and the AI
+coach, Stripe for payments, Cloudflare in front, all on one small
 Hetzner server with scheduled jobs. Ehsan does not write the code by hand: he
 directs the work as the product manager and ships it with Claude Code as the
 engineer, which means every feature above went from idea to production with
