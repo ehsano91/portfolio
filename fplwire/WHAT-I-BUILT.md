@@ -106,7 +106,7 @@ people who are not at the top.
 ### 10. Free
 
 Everything above is free. A Pro plan at 6 euros a month, with payment through
-Stripe, is built, but it has been off sale since November 2026.
+Stripe, is built, but it is not on sale right now.
 
 ## What Ehsan sees
 
